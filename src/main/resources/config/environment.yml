@@ -1,0 +1,8 @@
+dataDir: data
+csvNodesFile: data/nodes.csv
+xmlNodesFile: data/nodes.xml
+dbUrl: jdbc:h2:./data/dnddb
+dbUser: sa
+dbPassword: ""
+mongoUri: mongodb://localhost:27017
+mongoDb: dnd_campaign_history

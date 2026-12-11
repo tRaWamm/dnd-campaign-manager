@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <dataDir>data</dataDir>
+    <csvNodesFile>data/nodes.csv</csvNodesFile>
+    <xmlNodesFile>data/nodes.xml</xmlNodesFile>
+    <dbUrl>jdbc:h2:./data/dnddb</dbUrl>
+    <dbUser>sa</dbUser>
+    <dbPassword></dbPassword>
+    <mongoUri>mongodb://localhost:27017</mongoUri>
+    <mongoDb>dnd_campaign_history</mongoDb>
+</configuration>
