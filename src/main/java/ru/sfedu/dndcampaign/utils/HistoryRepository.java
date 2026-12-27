@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.Objects;
 
 public class HistoryRepository implements AutoCloseable {
     private static final Logger log = LogManager.getLogger(HistoryRepository.class);
@@ -96,6 +97,28 @@ public class HistoryRepository implements AutoCloseable {
                     .collect(Collectors.toList());
         } catch (Exception ex) {
             log.error("Error querying history for class {}: {}", className, ex.getMessage(), ex);
+            throw ex;
+        }
+    }
+
+    public long deleteByIds(List<UUID> ids) {
+        log.debug("deleteByIds[0]: count={}", ids == null ? 0 : ids.size());
+        if (ids == null || ids.isEmpty()) {
+            return 0L;
+        }
+        List<String> stringIds = ids.stream()
+                .filter(Objects::nonNull)
+                .map(UUID::toString)
+                .collect(Collectors.toList());
+        if (stringIds.isEmpty()) {
+            return 0L;
+        }
+        try {
+            long deletedCount = collection.deleteMany(Filters.in("_id", stringIds)).getDeletedCount();
+            log.info("Deleted {} history records from '{}'", deletedCount, collection.getNamespace().getCollectionName());
+            return deletedCount;
+        } catch (Exception ex) {
+            log.error("Failed to delete history records: {}", ex.getMessage(), ex);
             throw ex;
         }
     }

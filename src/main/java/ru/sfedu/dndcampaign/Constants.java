@@ -10,6 +10,9 @@ public final class Constants {
     public static final String DEFAULT_CONFIG_XML = "config/environment.xml";
 
     public static final String DEFAULT_ACTOR = "system";
+    public static final String DEFAULT_MONGO_URI = "mongodb://localhost:27017";
+    public static final String DEFAULT_MONGO_DB = "dnd_campaign_history";
+    public static final String DEFAULT_HISTORY_COLLECTION = "history";
 
     private Constants() {
     }
