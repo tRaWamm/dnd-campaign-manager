@@ -1,5 +1,6 @@
 package ru.sfedu.dndcampaign;
 
+import ru.sfedu.dndcampaign.model.Faction;
 import ru.sfedu.dndcampaign.model.Location;
 import ru.sfedu.dndcampaign.model.Npc;
 import ru.sfedu.dndcampaign.model.NpcStatus;
@@ -43,6 +44,16 @@ public class TestBase {
                 "Место встречи",
                 10,
                 20
+        );
+    }
+
+    public Faction createFaction() {
+        return new Faction(
+                UUID.randomUUID(),
+                "Орден Света",
+                "Защитники королевства",
+                "Religious",
+                75
         );
     }
 }
