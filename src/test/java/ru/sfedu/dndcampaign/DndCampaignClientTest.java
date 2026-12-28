@@ -11,7 +11,7 @@ import java.io.File;
 import java.util.List;
 import java.util.UUID;
 
-public class DndCampaignClientTest {
+public class DndCampaignClientTest extends TestBase {
 
     @Test
     public void testLogBasicSystemInfo() {
