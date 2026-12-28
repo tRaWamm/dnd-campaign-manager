@@ -56,9 +56,61 @@ public class JsonHistoryConverter {
         }
     }
 
+    /**
+     * Обратный метод к objectToJson: JSON-строка -> объект указанного класса.
+     */
+    public <T> T jsonToObject(String json, Class<T> tClass) {
+        log.debug("jsonToObject[0]: json length={}, targetClass={}",
+                json == null ? 0 : json.length(),
+                tClass != null ? tClass.getSimpleName() : "null");
+        if (json == null || json.isBlank()) {
+            log.error("Cannot deserialize blank/null JSON");
+            throw new IllegalArgumentException("JSON must not be null or blank");
+        }
+        if (tClass == null) {
+            log.error("Target class must not be null");
+            throw new IllegalArgumentException("Target class must not be null");
+        }
+        try {
+            T object = mapper.readValue(json, tClass);
+            log.debug("jsonToObject[1]: restored object of class {}", tClass.getSimpleName());
+            return object;
+        } catch (Exception ex) {
+            log.error("Failed to deserialize JSON to {}: {}", tClass.getSimpleName(), ex.getMessage(), ex);
+            throw new IllegalStateException("Failed to deserialize JSON to " + tClass.getSimpleName(), ex);
+        }
+    }
+
+    /**
+     * Сериализация списка объектов в JSON-массив.
+     */
+    public String objectListToJson(List<?> list) {
+        log.debug("objectListToJson[0]: list size={}", list == null ? 0 : list.size());
+        if (list == null) {
+            log.error("Cannot serialize null list to JSON");
+            throw new IllegalArgumentException("List must not be null");
+        }
+        try {
+            String json = mapper.writeValueAsString(list);
+            log.debug("objectListToJson[1]: JSON length={}", json.length());
+            return json;
+        } catch (Exception ex) {
+            log.error("Failed to serialize list to JSON: {}", ex.getMessage(), ex);
+            throw new IllegalStateException("Failed to serialize list to JSON", ex);
+        }
+    }
+
     protected <T> List<T> jsonArrayToObjectList(List<Map<String, Object>> map, Class<T> tClass) {
         log.debug("jsonArrayToObjectList[0]: converting {} items to {}",
                 map == null ? 0 : map.size(), tClass != null ? tClass.getSimpleName() : "null");
+        if (map == null) {
+            log.error("Cannot convert null list to object list");
+            throw new IllegalArgumentException("Source list must not be null");
+        }
+        if (tClass == null) {
+            log.error("Target class must not be null");
+            throw new IllegalArgumentException("Target class must not be null");
+        }
         try {
             CollectionType listType = mapper.getTypeFactory()
                     .constructCollectionType(ArrayList.class, tClass);

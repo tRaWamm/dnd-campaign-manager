@@ -16,10 +16,10 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import java.util.Objects;
 
 public class HistoryRepository implements AutoCloseable {
     private static final Logger log = LogManager.getLogger(HistoryRepository.class);
@@ -39,6 +39,7 @@ public class HistoryRepository implements AutoCloseable {
     public <T> HistoryContent saveHistory(T entity, String methodName, String actor, HistoryStatus status) {
         log.debug("saveHistory[0]: methodName={}, actor={}, status={}", methodName, actor, status);
         String resolvedActor = (actor != null && !actor.isBlank()) ? actor : Constants.DEFAULT_ACTOR;
+        String resolvedMethod = (methodName != null && !methodName.isBlank()) ? methodName : "unknown";
         String className = entity != null ? entity.getClass().getSimpleName() : "Unknown";
         Map<String, Object> snapshot = entity != null ? converter.objectToMap(entity) : Map.of();
 
@@ -47,7 +48,7 @@ public class HistoryRepository implements AutoCloseable {
                 className,
                 Instant.now(),
                 resolvedActor,
-                methodName,
+                resolvedMethod,
                 snapshot,
                 status
         );
@@ -64,7 +65,7 @@ public class HistoryRepository implements AutoCloseable {
 
             collection.insertOne(doc);
             log.info("Saved history record id={} for class={} method={}",
-                    historyContent.getId(), className, methodName);
+                    historyContent.getId(), className, resolvedMethod);
             return historyContent;
         } catch (Exception ex) {
             log.error("Failed to insert history document into MongoDB: {}", ex.getMessage(), ex);
@@ -89,6 +90,10 @@ public class HistoryRepository implements AutoCloseable {
 
     public List<Document> findByClassNameAndStatus(String className, HistoryStatus status) {
         log.debug("findByClassNameAndStatus[0]: className={}, status={}", className, status);
+        if (className == null || className.isBlank()) {
+            log.debug("findByClassNameAndStatus[1]: className is blank, returning empty list");
+            return List.of();
+        }
         try {
             List<Document> rawDocs = new ArrayList<>();
             collection.find(Filters.eq("className", className)).into(rawDocs);
@@ -97,6 +102,36 @@ public class HistoryRepository implements AutoCloseable {
                     .collect(Collectors.toList());
         } catch (Exception ex) {
             log.error("Error querying history for class {}: {}", className, ex.getMessage(), ex);
+            throw ex;
+        }
+    }
+
+    public List<Document> findByActor(String actor) {
+        log.debug("findByActor[0]: actor={}", actor);
+        if (actor == null || actor.isBlank()) {
+            log.debug("findByActor[1]: actor is blank, returning empty list");
+            return List.of();
+        }
+        try {
+            List<Document> rawDocs = new ArrayList<>();
+            collection.find(Filters.eq("actor", actor)).into(rawDocs);
+            log.info("findByActor[1]: found {} records for actor '{}'", rawDocs.size(), actor);
+            return rawDocs;
+        } catch (Exception ex) {
+            log.error("Error querying history for actor {}: {}", actor, ex.getMessage(), ex);
+            throw ex;
+        }
+    }
+
+    public List<Document> findAll() {
+        log.debug("findAll[0]: fetching all history records");
+        try {
+            List<Document> rawDocs = new ArrayList<>();
+            collection.find().into(rawDocs);
+            log.info("findAll[1]: found {} history records", rawDocs.size());
+            return rawDocs;
+        } catch (Exception ex) {
+            log.error("Error fetching all history records: {}", ex.getMessage(), ex);
             throw ex;
         }
     }
