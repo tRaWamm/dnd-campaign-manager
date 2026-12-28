@@ -8,4 +8,6 @@
     <dbPassword></dbPassword>
     <mongoUri>mongodb://localhost:27017</mongoUri>
     <mongoDb>dnd_campaign_history</mongoDb>
+    <dbPlatform>h2</dbPlatform>
+    <dbDriver>org.h2.Driver</dbDriver>
 </configuration>

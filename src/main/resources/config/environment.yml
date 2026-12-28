@@ -6,3 +6,5 @@ dbUser: sa
 dbPassword: ""
 mongoUri: mongodb://localhost:27017
 mongoDb: dnd_campaign_history
+dbPlatform: h2
+dbDriver: org.h2.Driver
